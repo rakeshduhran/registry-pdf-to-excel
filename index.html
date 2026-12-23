@@ -1,334 +1,854 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Registry PDF → Excel V7 Layout Safe</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Property ID PDF to Excel Converter</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <style>
-body{font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;background:#f5f7fb;margin:0;color:#172033}.wrap{max-width:980px;margin:auto;padding:18px}.card{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 3px 18px #00000010}h1{font-size:29px;margin:0 0 7px}.small{font-size:14px;color:#667085;line-height:1.45}.drop{border:2px dashed #8b96a5;border-radius:16px;padding:26px;text-align:center}.btn{border:0;border-radius:12px;padding:13px 17px;font-size:16px;font-weight:750;margin:9px 6px 0 0}.blue{background:#1769e0;color:white}.green{background:#168a52;color:white}.orange{background:#d47700;color:#fff}.red{background:#d95b64;color:white}.btn:disabled{opacity:.42}.bar{height:12px;background:#e6eaf0;border-radius:99px;overflow:hidden;margin:15px 0}.bar>div{height:100%;width:0;background:#1769e0}.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}.warn{background:#fff7e8;border:1px solid #f2d59a;padding:12px;border-radius:12px}.ok{background:#eaf8ef;border:1px solid #b9e4c8;padding:12px;border-radius:12px}.info{background:#edf5ff;border:1px solid #bfd7f6;padding:12px;border-radius:12px}.mono{font-family:ui-monospace,monospace}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.pill{border:1px solid #d9dee7;border-radius:12px;padding:11px}.danger{color:#a33}.good{color:#08783f}input[type=file]{max-width:100%}
+* {
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
+  color: #1e293b;
+}
+
+.container {
+  max-width: 1250px;
+  margin: auto;
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #00000015;
+}
+
+h2 {
+  color: #0f172a;
+  margin-top: 0;
+}
+
+.card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+input {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  max-width: 100%;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blue { background: #2563eb; }
+.green { background: #16a34a; }
+.teal { background: #0d9488; }
+.red { background: #dc2626; }
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+progress {
+  width: 100%;
+  height: 24px;
+}
+
+#status {
+  font-weight: 600;
+  color: #2563eb;
+  margin: 12px 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.stat {
+  padding: 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: #0f172a;
+}
+
+.table-wrap {
+  overflow: auto;
+  max-height: 450px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+  text-align: left;
+}
+
+th {
+  background: #e2e8f0;
+  position: sticky;
+  top: 0;
+}
+
+tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+footer {
+  text-align: center;
+  margin-top: 20px;
+  color: #64748b;
+  font-size: 13px;
+}
 </style>
 </head>
-<body><div class="wrap">
+
+<body>
+
+<div class="container">
+
+<h2>⚡ Property ID PDF to Excel Converter</h2>
+
+<p>Property ID Wise Registered Deed Report</p>
+
 <div class="card">
-<h1>Registry PDF → Excel — V7 Layout Safe</h1>
-<div class="small">2011c.pdf (1136 pages) और नए Index Report जैसे बड़े files के layout को देखकर बनाया गया। Registry, Village, Area, Transaction Value, Market Value और Deed Name अब PDF की fixed column positions से पढ़े जाते हैं — text guessing से नहीं।</div>
+
+<label><b>1. Select PDF Files</b></label>
+
+<div class="row">
+<input type="file" id="fileInput"
+       accept=".pdf,application/pdf" multiple>
 </div>
-<div class="card">
-<div class="drop"><b>PDF चुनें</b><br><br><input id="pdfFile" type="file" accept="application/pdf"></div>
-<button id="process" class="btn blue">1. Fast Extract</button>
-<button id="hindi" class="btn orange" disabled>2. Hindi Repair (Optional)</button>
-<button id="download" class="btn green" disabled>3. Excel Download</button>
-<button id="stop" class="btn red" disabled>रोकें</button>
-<div id="msg" class="info" style="margin-top:14px">पहले PDF चुनें। Fast Extract में OCR नहीं चलता, इसलिए बड़ी file भी पहले जल्दी structure में निकलेगी।</div>
-<div class="bar"><div id="bar"></div></div>
+
+<label><b>2. Output File Name</b></label>
+
+<div class="row">
+<input type="text" id="outFileName"
+       value="Property_ID_Registry_Data">
+</div>
+
+<div class="row">
+
+<label>
+<input type="checkbox" id="fillNA">
+Replace Blank / NULL with NA
+</label>
+
+</div>
+
+<div class="row">
+
+<button class="blue" id="startBtn"
+        onclick="processPDFs()">
+⚙️ Fast Extract
+</button>
+
+<button class="green" id="excelBtn"
+        onclick="downloadExcel()" disabled>
+📥 Download Excel
+</button>
+
+<button class="teal" id="csvBtn"
+        onclick="downloadCSV()" disabled>
+📄 Download CSV
+</button>
+
+<button class="red" id="stopBtn"
+        onclick="stopProcessing()" disabled>
+Stop
+</button>
+
+</div>
+
+<progress id="progressBar" value="0" max="100"></progress>
+
+<div id="status">PDF select karke Fast Extract par click karein.</div>
+
+</div>
+
 <div class="stats">
-<span>Pages: <b id="pages">0/0</b></span>
-<span>Raw records: <b id="raw">0</b></span>
-<span>Unique registries: <b id="rows">0</b></span>
-<span>Hindi review: <b id="review">0</b></span>
-<span>Conflicts: <b id="conflicts">0</b></span>
+
+<div class="stat">
+<strong id="totalPages">0</strong>
+Total Pages
 </div>
+
+<div class="stat">
+<strong id="donePages">0</strong>
+Pages Checked
 </div>
-<div class="card">
-<b>V7 में क्या बदला</b>
-<div class="grid" style="margin-top:10px">
-<div class="pill"><b>Area exact column</b><div class="small">SY / SM / KM / BG1 सहित पूरा Area cell। एक registry की कई area entries हों तो उसी row में अलग-अलग रखेगा।</div></div>
-<div class="pill"><b>Party sub-columns</b><div class="small">Name, Father's Name और Address को PDF की अलग X-position से पढ़ेगा। First/Second Party labels data में नहीं घुसेंगे।</div></div>
-<div class="pill"><b>Multi-line Deed</b><div class="small">CONVEYANC + E, EXCHANGE OF PROPERTY जैसी टूटे हुए deed names अपने-आप जुड़ेंगे।</div></div>
-<div class="pill"><b>No silent overwrite</b><div class="small">Transaction/Market/Deed में conflicting values मिलें तो दोनों रखकर Review में mark करेगा।</div></div>
-<div class="pill"><b>Hindi audit</b><div class="small">OCR structure नहीं बदलता। केवल खराब Hindi field को उसकी exact geometric cell से repair करता है। Raw PDF text अलग sheet में सुरक्षित रहता है।</div></div>
-<div class="pill"><b>Repeat cache</b><div class="small">एक ही खराब Hindi text दोबारा मिले तो OCR result reuse होगा, बार-बार OCR नहीं चलेगा।</div></div>
+
+<div class="stat">
+<strong id="totalRecords">0</strong>
+Records
 </div>
+
+<div class="stat">
+<strong id="reviewCount">0</strong>
+Review Required
 </div>
+
 </div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script type="module">
-import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
 
-const $=id=>document.getElementById(id);
-let STOP=false,pdfDoc=null,RECORDS=[],RAW_RECORDS=[],ocrWorker=null;
-const OCR_CACHE=new Map();
-const REG_RE=/(\d{1,7})\s*\/\s*(\d{4}-\d{4})\s*\/\s*(\d+)/;
+<div class="row">
 
-// Index Report column boundaries measured from the actual 963.78pt report page.
-// Ratios make the same logic work if the page is proportionally scaled.
-const X={
-  REG_END:.170,
-  VILLAGE_END:.229,
-  AREA_END:.364,
-  TXN_END:.469,
-  MARKET_END:.550,
-  DEED_END:.624,
-  PARTY_START:.624,
-  FATHER_START:.781,
-  ADDRESS_START:.884
-};
+<input type="text" id="searchInput"
+placeholder="Search Property ID, Deed No, Address..."
+oninput="searchRecords()"
+style="width:100%">
 
-const clean=s=>(s||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').trim();
-const norm=s=>clean(s).toLowerCase();
-const uniq=(arr)=>[...new Set(arr.filter(Boolean).map(clean))];
-function badHindi(s){
- s=s||'';
- if(!s)return false;
- // C1 controls, Latin-1/extended glyph artifacts and common broken Mangal extraction marks.
- return /[\u0080-\u009f]/.test(s)||/[Ȁ-ɏǀ-ǿ]/.test(s)||/[Ĥ-ž]/.test(s)||/[]/.test(s)||/[\\]/.test(s)&&/[\u0900-\u097F]/.test(s);
-}
-function deedFix(s){
- return clean(s)
-   .replace(/CONVEYANC\s+E/gi,'CONVEYANCE')
-   .replace(/CANCELLATI\s+ON/gi,'CANCELLATION')
-   .replace(/\bEXCHANGE\s+OF\s+PROPERTY\b/gi,'EXCHANGE OF PROPERTY')
-   .replace(/\bTRANSFER\s+OF\s+IMMOVABLE\s+PROPERTY\b/gi,'TRANSFER OF IMMOVABLE PROPERTY');
-}
-function groupLines(items){
- const a=items.filter(i=>i.str&&i.str.trim()).map(i=>({
-   t:i.str.trim(),x:+i.transform[4],y:+i.transform[5],w:+(i.width||0),h:Math.abs(+(i.height||10))
- })).sort((p,q)=>Math.abs(q.y-p.y)>2.2?q.y-p.y:p.x-q.x);
- const lines=[];
- for(const it of a){
-   let l=lines.find(z=>Math.abs(z.y-it.y)<=2.4);
-   if(!l){l={y:it.y,items:[]};lines.push(l)}
-   l.items.push(it);
- }
- for(const l of lines)l.items.sort((p,q)=>p.x-q.x);
- return lines.sort((p,q)=>q.y-p.y); // PDF.js y: top rows have larger y.
-}
-function lineText(l){return clean(l.items.map(i=>i.t).join(' '))}
-function regMatch(l){return lineText(l).match(REG_RE)}
-function roleOf(l){
- const s=lineText(l);
- if(/\bFirst\s+Party\s*:/i.test(s))return 'first';
- if(/\bSecond\s+Party\s*:/i.test(s))return 'second';
- if(/\bWitness\s*:/i.test(s))return 'witness';
- return '';
-}
-function bandText(line,w,a,b){
- return clean(line.items.filter(i=>i.x>=w*a&&i.x<w*b).map(i=>i.t).join(' '));
-}
-function stripRole(s){return clean((s||'').replace(/\bFirst\s+Party\s*:\s*/ig,'').replace(/\bSecond\s+Party\s*:\s*/ig,'').replace(/\bWitness\s*:\s*/ig,''))}
-function appendField(obj,key,s){s=clean(s);if(!s)return;obj[key]=clean((obj[key]||'')+' '+s)}
+</div>
 
-function parsePartyBlock(block,w,pageNo,pageH){
- const P={first:[],second:[],witness:[]};
- let cur=null;
- for(const line of block){
-   const role=roleOf(line);
-   if(role){
-     const nameZone=stripRole(bandText(line,w,X.PARTY_START,X.FATHER_START));
-     const fatherZone=bandText(line,w,X.FATHER_START,X.ADDRESS_START);
-     const addrZone=bandText(line,w,X.ADDRESS_START,1.001);
-     cur={
-       role,name:nameZone,father:role==='witness'?'':fatherZone,address:addrZone,
-       rawName:nameZone,rawFather:role==='witness'?'':fatherZone,rawAddress:addrZone,
-       page:pageNo,pageW:w,pageH,
-       yTop:line.y+7,yBottom:line.y-9,
-       badName:false,badFather:false,badAddress:false,ocrChanged:false
-     };
-     // Witness text before Address is all treated as witness name; it has no father field in the requested output.
-     if(role==='witness'&&fatherZone)cur.name=clean(cur.name+' '+fatherZone),cur.rawName=cur.name;
-     P[role].push(cur);
-     continue;
-   }
-   if(!cur)continue;
-   // Only Party Details region can continue a party. Header/footer/left columns are ignored.
-   const vals=line.items.filter(i=>i.x>=w*X.PARTY_START);
-   if(!vals.length)continue;
-   const n=stripRole(clean(vals.filter(i=>i.x<w*X.FATHER_START).map(i=>i.t).join(' ')));
-   const f=clean(vals.filter(i=>i.x>=w*X.FATHER_START&&i.x<w*X.ADDRESS_START).map(i=>i.t).join(' '));
-   const a=clean(vals.filter(i=>i.x>=w*X.ADDRESS_START).map(i=>i.t).join(' '));
-   if(cur.role==='witness'){
-     appendField(cur,'name',clean(n+' '+f));
-     appendField(cur,'rawName',clean(n+' '+f));
-   }else{
-     appendField(cur,'name',n);appendField(cur,'rawName',n);
-     appendField(cur,'father',f);appendField(cur,'rawFather',f);
-   }
-   appendField(cur,'address',a);appendField(cur,'rawAddress',a);
-   cur.yBottom=Math.min(cur.yBottom,line.y-9);
- }
- for(const k of ['first','second','witness'])for(const p of P[k]){
-   p.badName=badHindi(p.name);p.badFather=badHindi(p.father);p.badAddress=badHindi(p.address);
- }
- return P;
+<div class="table-wrap">
+<table id="previewTable"></table>
+</div>
+
+<footer>
+Property ID Registry Converter | Rakesh Duhran
+</footer>
+
+</div>
+
+<script>
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const HEADERS = [
+  "Serial No",
+  "Property ID",
+  "Deed Number",
+  "Registration Date",
+  "Deed Type",
+  "Area Category",
+  "Area",
+  "Unit",
+  "Address",
+  "PDF Page",
+  "Source File"
+];
+
+let records = [];
+let reviewRows = [];
+let stopRequested = false;
+let running = false;
+
+const $ = id => document.getElementById(id);
+
+function clean(value) {
+  return String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function parsePage(lines,pageNo,w,h){
- const starts=[];
- lines.forEach((l,i)=>{const m=regMatch(l);if(m&&l.items.some(it=>it.x<w*X.REG_END))starts.push({i,m})});
- const out=[];
- for(let z=0;z<starts.length;z++){
-   const a=starts[z].i,b=z+1<starts.length?starts[z+1].i:lines.length;
-   const block=lines.slice(a,b);
-   const m=starts[z].m,head=block[0];
-   // Header values are taken strictly by report columns. No number guessing.
-   const village=bandText(head,w,X.REG_END,X.VILLAGE_END);
-   const area=bandText(head,w,X.VILLAGE_END,X.AREA_END);
-   const txn=bandText(head,w,X.AREA_END,X.TXN_END);
-   const market=bandText(head,w,X.TXN_END,X.MARKET_END);
-   // Deed continuation can be vertically below the First Party baseline (e.g. CONVEYANC / E),
-   // so collect the DeedName X-band from the entire record block.
-   const deed=deedFix(block.map(l=>bandText(l,w,X.MARKET_END,X.DEED_END)).filter(Boolean).join(' '));
-   const parties=parsePartyBlock(block,w,pageNo,h);
-   const issues=[];
-   if(!area)issues.push('AREA BLANK');
-   if(!deed)issues.push('DEED BLANK');
-   if(!parties.first.length)issues.push('FIRST PARTY BLANK');
-   out.push({
-     registry:m[1],year:m[2],book:m[3],village,areas:area?[area]:[],txns:txn?[txn]:[],markets:market?[market]:[],deeds:deed?[deed]:[],
-     first:parties.first,second:parties.second,witness:parties.witness,pages:[pageNo],issues,duplicateParts:1
-   });
- }
- return out;
-}
-function sameParty(a,b){return norm([a.name,a.father,a.address].join('|'))===norm([b.name,b.father,b.address].join('|'))}
-function mergePartyList(dst,src){for(const p of src)if(!dst.some(q=>sameParty(q,p)))dst.push(p)}
-function mergeRecords(raw){
- const map=new Map(),out=[];
- for(const r of raw){
-   const key=`${r.registry}/${r.year}/${r.book}`;
-   let x=map.get(key);
-   if(!x){map.set(key,r);out.push(r);continue}
-   x.duplicateParts++;
-   x.pages=uniq([...x.pages.map(String),...r.pages.map(String)]).map(Number);
-   x.areas=uniq([...x.areas,...r.areas]);x.txns=uniq([...x.txns,...r.txns]);x.markets=uniq([...x.markets,...r.markets]);x.deeds=uniq([...x.deeds,...r.deeds]);
-   if(!x.village&&r.village)x.village=r.village;else if(x.village&&r.village&&norm(x.village)!==norm(r.village)){x.issues.push(`VILLAGE CONFLICT: ${x.village} | ${r.village}`)}
-   mergePartyList(x.first,r.first);mergePartyList(x.second,r.second);mergePartyList(x.witness,r.witness);
-   x.issues.push(...r.issues);
- }
- for(const r of out){
-   if(r.txns.length>1)r.issues.push('TRANSACTION VALUE CONFLICT');
-   if(r.markets.length>1)r.issues.push('MARKET VALUE CONFLICT');
-   if(r.deeds.length>1)r.issues.push('DEED NAME CONFLICT');
-   r.issues=uniq(r.issues);
- }
- return out;
-}
-function allPeople(r){return [...r.first,...r.second,...r.witness]}
-function reviewCount(){return RECORDS.filter(r=>r.issues.length||allPeople(r).some(p=>p.badName||p.badFather||p.badAddress)).length}
-function conflictCount(){return RECORDS.filter(r=>r.issues.some(x=>/CONFLICT/.test(x))).length}
-function refreshStats(){
- $('rows').textContent=RECORDS.length;$('review').textContent=reviewCount();$('conflicts').textContent=conflictCount();
- $('hindi').disabled=!RECORDS.length||reviewCount()===0;
- $('download').disabled=!RECORDS.length;
+function setStatus(message) {
+  $("status").textContent = message;
 }
 
-async function ensureOCR(){
- if(!ocrWorker){
-   $('msg').className='info';$('msg').textContent='Hindi OCR engine load हो रहा है…';
-   ocrWorker=await Tesseract.createWorker(['hin','eng'],1,{logger:m=>{if(m.status==='recognizing text')$('msg').textContent=`Hindi OCR ${Math.round((m.progress||0)*100)}%`}});
- }
- return ocrWorker;
-}
-function wordsInRect(words,x0,x1,y0,y1){
- const picked=words.filter(w=>{
-   const cx=(w.bbox.x0+w.bbox.x1)/2,cy=(w.bbox.y0+w.bbox.y1)/2;
-   return cx>=x0&&cx<x1&&cy>=y0&&cy<=y1&&Number(w.confidence||0)>=35;
- }).sort((a,b)=>Math.abs(a.bbox.y0-b.bbox.y0)>7?a.bbox.y0-b.bbox.y0:a.bbox.x0-b.bbox.x0);
- return {text:clean(picked.map(w=>w.text).join(' ')),confidence:picked.length?picked.reduce((s,w)=>s+Number(w.confidence||0),0)/picked.length:0};
-}
-function useCache(p){
- let changed=false;
- for(const fld of ['name','father','address']){
-   const raw=p['raw'+fld[0].toUpperCase()+fld.slice(1)]||'';
-   if(raw&&OCR_CACHE.has(raw)){p[fld]=OCR_CACHE.get(raw);changed=true}
- }
- if(changed){p.badName=badHindi(p.name);p.badFather=badHindi(p.father);p.badAddress=badHindi(p.address);p.ocrChanged=true}
- return changed;
-}
-async function repairHindi(){
- STOP=false;$('stop').disabled=false;$('process').disabled=true;$('hindi').disabled=true;$('download').disabled=true;
- const byPage=new Map();
- for(const r of RECORDS)for(const p of allPeople(r)){
-   useCache(p);
-   if(p.badName||p.badFather||p.badAddress){if(!byPage.has(p.page))byPage.set(p.page,[]);byPage.get(p.page).push(p)}
- }
- if(!byPage.size){$('msg').className='ok';$('msg').textContent='Hindi review के लिए कोई खराब field नहीं बची।';refreshStats();$('process').disabled=false;$('stop').disabled=true;return}
- const worker=await ensureOCR();let done=0,skipped=0;
- for(const [pn,persons] of byPage){
-   if(STOP)break;
-   persons.forEach(useCache);
-   const need=persons.filter(p=>p.badName||p.badFather||p.badAddress);
-   if(!need.length){skipped++;done++;continue}
-   const page=await pdfDoc.getPage(pn),base=page.getViewport({scale:1}),scale=1.7,vp=page.getViewport({scale});
-   const xPdf=base.width*X.PARTY_START,xPx=xPdf*scale;
-   const canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
-   await page.render({canvasContext:canvas.getContext('2d',{willReadFrequently:true}),viewport:vp}).promise;
-   const crop=document.createElement('canvas');crop.width=Math.max(1,Math.ceil(vp.width-xPx));crop.height=canvas.height;
-   crop.getContext('2d').drawImage(canvas,xPx,0,crop.width,crop.height,0,0,crop.width,crop.height);
-   const res=await worker.recognize(crop),words=res.data.words||[];
-   for(const p of need){
-     const top=Math.max(0,(base.height-p.yTop)*scale-5),bottom=Math.min(crop.height,(base.height-p.yBottom)*scale+5);
-     const fatherX=(base.width*X.FATHER_START-xPdf)*scale,addressX=(base.width*X.ADDRESS_START-xPdf)*scale;
-     const n=wordsInRect(words,0,fatherX,top,bottom);
-     const f=wordsInRect(words,fatherX,addressX,top,bottom);
-     const a=wordsInRect(words,addressX,crop.width,top,bottom);
-     if(p.badName){let t=stripRole(n.text);if(t&&n.confidence>=42){p.name=t;OCR_CACHE.set(p.rawName,t);p.ocrChanged=true}}
-     if(p.role!=='witness'&&p.badFather&&f.text&&f.confidence>=42){p.father=f.text;OCR_CACHE.set(p.rawFather,f.text);p.ocrChanged=true}
-     if(p.badAddress&&a.text&&a.confidence>=42){p.address=a.text;OCR_CACHE.set(p.rawAddress,a.text);p.ocrChanged=true}
-     p.badName=badHindi(p.name);p.badFather=badHindi(p.father);p.badAddress=badHindi(p.address);
-   }
-   done++;$('bar').style.width=(done/byPage.size*100)+'%';$('msg').className='info';$('msg').textContent=`Hindi Repair: page-set ${done}/${byPage.size} · cache ${OCR_CACHE.size} · skipped ${skipped}`;
-   await new Promise(r=>setTimeout(r,0));
- }
- refreshStats();$('process').disabled=false;$('stop').disabled=true;$('download').disabled=false;
- $('msg').className=reviewCount()?'warn':'ok';$('msg').textContent=STOP?'Hindi Repair रोका गया।':`Hindi Repair पूरा। Review rows: ${reviewCount()}. Raw PDF text Excel की अलग sheet में रहेगा।`;
+function pauseUI() {
+  return new Promise(resolve => setTimeout(resolve, 0));
 }
 
-function maxCounts(){let f=0,s=0,w=0;for(const r of RECORDS){f=Math.max(f,r.first.length);s=Math.max(s,r.second.length);w=Math.max(w,r.witness.length)}return {f,s,w}}
-function buildRows(rawMode=false){
- const M=maxCounts();return RECORDS.map(r=>{
-   const o={
-     'Registry No':r.registry,'Registry Year':r.year,'Book No':r.book,'Village':r.village,
-     'Area':r.areas.join(' | '),'Transaction Value':r.txns.join(' | '),'Market Value':r.markets.join(' | '),'Deed Name':r.deeds.join(' | ')
-   };
-   for(let i=0;i<M.f;i++){const p=r.first[i];o[`First Party ${i+1} Name`]=p?(rawMode?p.rawName:p.name):'';o[`First Party ${i+1} Father's Name`]=p?(rawMode?p.rawFather:p.father):'';o[`First Party ${i+1} Address`]=p?(rawMode?p.rawAddress:p.address):''}
-   for(let i=0;i<M.s;i++){const p=r.second[i];o[`Second Party ${i+1} Name`]=p?(rawMode?p.rawName:p.name):'';o[`Second Party ${i+1} Father's Name`]=p?(rawMode?p.rawFather:p.father):'';o[`Second Party ${i+1} Address`]=p?(rawMode?p.rawAddress:p.address):''}
-   for(let i=0;i<M.w;i++){const p=r.witness[i];o[`Witness ${i+1}`]=p?(rawMode?p.rawName:p.name):'';o[`Witness ${i+1} Address`]=p?(rawMode?p.rawAddress:p.address):''}
-   o['Area Parts']=r.duplicateParts;o['Source Pages']=r.pages.join(', ');
-   const hbad=allPeople(r).some(p=>p.badName||p.badFather||p.badAddress);
-   o['Review']=uniq([...(r.issues||[]),...(hbad?['CHECK HINDI']:[])]).join(' ; ');
-   return o;
- })
-}
-function setWidths(ws){
- const range=XLSX.utils.decode_range(ws['!ref']||'A1:A1'),widths=[];
- for(let c=range.s.c;c<=range.e.c;c++){
-   let mx=10;for(let r=range.s.r;r<=Math.min(range.e.r,200);r++){const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&cell.v!=null)mx=Math.max(mx,String(cell.v).length)}widths[c]={wch:Math.min(45,Math.max(11,mx+2))}
- ws['!cols']=widths;ws['!autofilter']={ref:ws['!ref']};ws['!freeze']={xSplit:0,ySplit:1};
+// Column boundaries based on supplied PDF
+const BOUNDS = [
+  0.015,
+  0.050,
+  0.170,
+  0.236,
+  0.314,
+  0.511,
+  0.563,
+  0.624,
+  0.666,
+  0.956
+];
+
+function getColumn(x) {
+
+  for (let i = 0; i < 9; i++) {
+    if (x >= BOUNDS[i] && x < BOUNDS[i + 1]) {
+      return i;
+    }
+  }
+
+  return -1;
 }
 
-$('process').onclick=async()=>{
- const file=$('pdfFile').files[0];if(!file){$('msg').className='warn';$('msg').textContent='पहले PDF चुनें।';return}
- STOP=false;RECORDS=[];RAW_RECORDS=[];OCR_CACHE.clear();$('process').disabled=true;$('hindi').disabled=true;$('download').disabled=true;$('stop').disabled=false;$('bar').style.width='0%';
- try{
-   $('msg').className='info';$('msg').textContent='PDF खोल रहे हैं…';
-   const data=new Uint8Array(await file.arrayBuffer());
-   pdfDoc=await pdfjsLib.getDocument({data,useSystemFonts:true,disableFontFace:false}).promise;
-   $('pages').textContent=`0/${pdfDoc.numPages}`;
-   for(let n=1;n<=pdfDoc.numPages;n++){
-     if(STOP)break;
-     const page=await pdfDoc.getPage(n),tc=await page.getTextContent({disableNormalization:true}),vp=page.getViewport({scale:1});
-     const recs=parsePage(groupLines(tc.items),n,vp.width,vp.height);RAW_RECORDS.push(...recs);
-     $('pages').textContent=`${n}/${pdfDoc.numPages}`;$('raw').textContent=RAW_RECORDS.length;$('bar').style.width=(n/pdfDoc.numPages*100)+'%';
-     $('msg').textContent=`Fast Extract: page ${n}/${pdfDoc.numPages} · raw records ${RAW_RECORDS.length}`;
-     if(n%20===0)await new Promise(r=>setTimeout(r,0));
-   }
-   RECORDS=mergeRecords(RAW_RECORDS);refreshStats();
-   $('msg').className=reviewCount()?'warn':'ok';
-   $('msg').textContent=STOP?'Processing रोकी गई।':`Fast Extract पूरा: ${RAW_RECORDS.length} report entries → ${RECORDS.length} unique registries. Hindi Review ${reviewCount()}. पहले Excel देख सकते हैं, या Hindi Repair चला सकते हैं।`;
- }catch(e){console.error(e);$('msg').className='warn';$('msg').textContent='Error: '+(e?.message||e)}
- finally{$('process').disabled=false;$('stop').disabled=true;refreshStats()}
-};
-$('hindi').onclick=repairHindi;
-$('stop').onclick=()=>{STOP=true;$('msg').className='warn';$('msg').textContent='रोक रहे हैं…'};
-$('download').onclick=()=>{
- const rows=buildRows(false),rawRows=buildRows(true),wb=XLSX.utils.book_new();
- const ws=XLSX.utils.json_to_sheet(rows);setWidths(ws);XLSX.utils.book_append_sheet(wb,ws,'Registry Data');
- const rr=rows.filter(r=>r.Review);if(rr.length){const wr=XLSX.utils.json_to_sheet(rr);setWidths(wr);XLSX.utils.book_append_sheet(wb,wr,'Needs Review')}
- const rw=XLSX.utils.json_to_sheet(rawRows);setWidths(rw);XLSX.utils.book_append_sheet(wb,rw,'Raw PDF Text');
- XLSX.writeFile(wb,'registry-extracted-v7.xlsx');
-};
+function extractPage(content, viewport, pageNo, fileName) {
+
+  const columns = Array.from({length: 9}, () => []);
+
+  for (const item of content.items) {
+
+    if (!item.str || !item.str.trim()) continue;
+
+    const transform = pdfjsLib.Util.transform(
+      viewport.transform,
+      item.transform
+    );
+
+    const x = transform[4] / viewport.width;
+    const y = transform[5] / viewport.height;
+
+    // Ignore page header and footer
+    if (y < 0.155 || y > 0.925) continue;
+
+    const col = getColumn(x);
+
+    if (col === -1) continue;
+
+    columns[col].push({
+      text: item.str.trim(),
+      x: x,
+      y: y
+    });
+  }
+
+  // Find beginning of every registry row
+  const starts = columns[0]
+    .filter(item => /^\d+$/.test(item.text))
+    .sort((a,b) => a.y - b.y);
+
+  if (!starts.length) {
+
+    reviewRows.push({
+      "Source File": fileName,
+      "PDF Page": pageNo,
+      "Reason": "No record detected",
+      "Raw Data": content.items.map(i => i.str).join(" ")
+    });
+
+    return;
+  }
+
+  for (let i = 0; i < starts.length; i++) {
+
+    const top = starts[i].y - 0.003;
+
+    const bottom = i + 1 < starts.length
+      ? starts[i + 1].y - 0.003
+      : 0.925;
+
+    const values = columns.map(col => {
+
+      return col
+        .filter(item => item.y >= top && item.y < bottom)
+        .sort((a,b) => {
+
+          if (Math.abs(a.y - b.y) < 0.002) {
+            return a.x - b.x;
+          }
+
+          return a.y - b.y;
+        })
+        .map(item => item.text)
+        .join(" ");
+    });
+
+    const serial = Number(starts[i].text);
+
+    const propertyID = values[1].replace(/\s+/g, "");
+
+    const deedNo = values[2].replace(/\s+/g, "");
+
+    const date = values[3].replace(/\s+/g, "");
+
+    const deedType = clean(values[4]);
+
+    const category = clean(values[5]);
+
+    // Join decimal digits split into multiple lines
+    const areaRaw = values[6].replace(/\s+/g, "");
+
+    const area = /^\d+(\.\d+)?$/.test(areaRaw)
+      ? Number(areaRaw)
+      : areaRaw;
+
+    const unit = clean(values[7]);
+
+    let address = clean(values[8])
+      .replace(/-\s+/g, "-");
+
+    const errors = [];
+
+    if (!/^[PT][A-Z0-9]+$/i.test(propertyID)) {
+      errors.push("Property ID check");
+    }
+
+    if (!/^\d+$/.test(deedNo)) {
+      errors.push("Deed Number check");
+    }
+
+    if (!/^\d{1,2}-[A-Za-z]{3}-\d{4}$/.test(date)) {
+      errors.push("Date check");
+    }
+
+    if (typeof area !== "number") {
+      errors.push("Area check");
+    }
+
+    if (!unit) {
+      errors.push("Unit missing");
+    }
+
+    if (!deedType) {
+      errors.push("Deed Type missing");
+    }
+
+    if (errors.length) {
+
+      reviewRows.push({
+        "Source File": fileName,
+        "PDF Page": pageNo,
+        "Serial No": serial,
+        "Property ID": propertyID,
+        "Deed Number": deedNo,
+        "Reason": errors.join(", "),
+        "Raw Data": values.join(" | ")
+      });
+    }
+
+    const row = {
+      "Serial No": serial,
+      "Property ID": propertyID,
+      "Deed Number": deedNo,
+      "Registration Date": date,
+      "Deed Type": deedType,
+      "Area Category": category,
+      "Area": area,
+      "Unit": unit,
+      "Address": address,
+      "PDF Page": pageNo,
+      "Source File": fileName
+    };
+
+    if ($("fillNA").checked) {
+
+      for (const key of Object.keys(row)) {
+
+        if (row[key] === "" ||
+            row[key] === null ||
+            row[key] === undefined ||
+            row[key] === "NULL") {
+
+          row[key] = "NA";
+        }
+      }
+    }
+
+    // Never delete repeated Property IDs
+    records.push(row);
+  }
+}
+
+async function processPDFs() {
+
+  if (running) return;
+
+  const files = Array.from($("fileInput").files);
+
+  if (!files.length) {
+    alert("Please select PDF files.");
+    return;
+  }
+
+  records = [];
+  reviewRows = [];
+  stopRequested = false;
+  running = true;
+
+  $("startBtn").disabled = true;
+  $("stopBtn").disabled = false;
+  $("excelBtn").disabled = true;
+  $("csvBtn").disabled = true;
+
+  $("progressBar").value = 0;
+  $("totalPages").textContent = "0";
+  $("donePages").textContent = "0";
+  $("totalRecords").textContent = "0";
+  $("reviewCount").textContent = "0";
+  $("previewTable").replaceChildren();
+  $("searchInput").value = "";
+
+  let totalPages = 0;
+  let donePages = 0;
+
+  const fileInfo = [];
+
+  try {
+
+    setStatus("Counting PDF pages...");
+
+    // Count pages without keeping all PDFs open
+    for (const file of files) {
+
+      if (stopRequested) break;
+
+      let pdf;
+
+      try {
+
+        pdf = await pdfjsLib.getDocument({
+          data: new Uint8Array(await file.arrayBuffer())
+        }).promise;
+
+        fileInfo.push({
+          file: file,
+          pages: pdf.numPages
+        });
+
+        totalPages += pdf.numPages;
+
+      } catch (err) {
+
+        reviewRows.push({
+          "Source File": file.name,
+          "Reason": err.message
+        });
+
+      } finally {
+
+        if (pdf) await pdf.destroy();
+      }
+    }
+
+    $("totalPages").textContent = totalPages;
+
+    for (const info of fileInfo) {
+
+      if (stopRequested) break;
+
+      let pdf;
+
+      try {
+
+        pdf = await pdfjsLib.getDocument({
+          data: new Uint8Array(await info.file.arrayBuffer())
+        }).promise;
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+
+          if (stopRequested) break;
+
+          let page;
+
+          try {
+
+            page = await pdf.getPage(p);
+
+            const viewport = page.getViewport({
+              scale: 1
+            });
+
+            const content = await page.getTextContent();
+
+            extractPage(
+              content,
+              viewport,
+              p,
+              info.file.name
+            );
+
+          } catch (err) {
+
+            reviewRows.push({
+              "Source File": info.file.name,
+              "PDF Page": p,
+              "Reason": err.message
+            });
+
+          } finally {
+
+            if (page) page.cleanup();
+          }
+
+          donePages++;
+
+          const percent = totalPages
+            ? donePages / totalPages * 100
+            : 0;
+
+          $("progressBar").value = percent;
+          $("donePages").textContent = donePages;
+          $("totalRecords").textContent = records.length;
+          $("reviewCount").textContent = reviewRows.length;
+
+          setStatus(
+            "Processing: " + info.file.name +
+            " | Page " + p + "/" + pdf.numPages +
+            " | " + percent.toFixed(2) + "%" +
+            " | Records: " + records.length
+          );
+
+          if (donePages % 20 === 0) {
+            await pauseUI();
+          }
+        }
+
+      } catch (err) {
+
+        reviewRows.push({
+          "Source File": info.file.name,
+          "Reason": err.message
+        });
+
+      } finally {
+
+        if (pdf) await pdf.destroy();
+      }
+    }
+
+    renderPreview(records.slice(0,50));
+
+    setStatus(
+      (stopRequested ? "Processing stopped. " : "Processing finished. ") +
+      "Records: " + records.length +
+      " | Review: " + reviewRows.length
+    );
+
+  } catch (err) {
+
+    setStatus("Error: " + err.message);
+
+  } finally {
+
+    running = false;
+
+    $("startBtn").disabled = false;
+    $("stopBtn").disabled = true;
+
+    $("excelBtn").disabled =
+      !records.length && !reviewRows.length;
+
+    $("csvBtn").disabled = !records.length;
+
+    $("reviewCount").textContent = reviewRows.length;
+  }
+}
+
+function stopProcessing() {
+
+  stopRequested = true;
+
+  setStatus("Stopping after current page...");
+}
+
+function renderPreview(rows) {
+
+  const table = $("previewTable");
+
+  table.replaceChildren();
+
+  const thead = document.createElement("thead");
+
+  const headerRow = document.createElement("tr");
+
+  for (const header of HEADERS) {
+
+    const th = document.createElement("th");
+
+    th.textContent = header;
+
+    headerRow.appendChild(th);
+  }
+
+  thead.appendChild(headerRow);
+
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  for (const row of rows) {
+
+    const tr = document.createElement("tr");
+
+    for (const header of HEADERS) {
+
+      const td = document.createElement("td");
+
+      td.textContent = row[header] ?? "";
+
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(tbody);
+}
+
+function searchRecords() {
+
+  const query = $("searchInput").value
+    .trim()
+    .toLowerCase();
+
+  if (!query) {
+
+    renderPreview(records.slice(0,50));
+
+    return;
+  }
+
+  const filtered = records.filter(row => {
+
+    return Object.values(row).some(value =>
+      String(value).toLowerCase().includes(query)
+    );
+  });
+
+  renderPreview(filtered.slice(0,200));
+
+  setStatus(
+    "Search Results: " + filtered.length +
+    " | Showing maximum 200 rows"
+  );
+}
+
+function outputName() {
+
+  return $("outFileName").value.trim()
+    || "Property_ID_Registry_Data";
+}
+
+function downloadExcel() {
+
+  if (!records.length && !reviewRows.length) return;
+
+  setStatus("Preparing Excel file...");
+
+  const wb = XLSX.utils.book_new();
+
+  const ws = XLSX.utils.json_to_sheet(
+    records,
+    {header: HEADERS}
+  );
+
+  ws["!cols"] = [
+    {wch:12},
+    {wch:23},
+    {wch:16},
+    {wch:20},
+    {wch:38},
+    {wch:18},
+    {wch:24},
+    {wch:10},
+    {wch:80},
+    {wch:14},
+    {wch:30}
+  ];
+
+  if (ws["!ref"]) {
+    ws["!autofilter"] = {
+      ref: ws["!ref"]
+    };
+  }
+
+  XLSX.utils.book_append_sheet(
+    wb,
+    ws,
+    "Registry_Data"
+  );
+
+  if (reviewRows.length) {
+
+    const review = XLSX.utils.json_to_sheet(
+      reviewRows
+    );
+
+    XLSX.utils.book_append_sheet(
+      wb,
+      review,
+      "Need_Review"
+    );
+  }
+
+  XLSX.writeFile(
+    wb,
+    outputName() + ".xlsx",
+    {compression:true}
+  );
+
+  setStatus("Excel export complete.");
+}
+
+function downloadCSV() {
+
+  if (!records.length) return;
+
+  const ws = XLSX.utils.json_to_sheet(
+    records,
+    {header: HEADERS}
+  );
+
+  const csv = XLSX.utils.sheet_to_csv(ws);
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    {type:"text/csv;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = outputName() + ".csv";
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 </script>
-</body></html>
+</body>
+</html>
